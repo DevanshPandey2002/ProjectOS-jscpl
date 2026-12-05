@@ -1,0 +1,150 @@
+.kriyarth-shell,
+.kriyarth-entry {
+  --kriyarth-ink: #1a3046;
+  --kriyarth-muted: #495f74;
+  --kriyarth-accent: #245c8a;
+  --kriyarth-focus: #17669e;
+  --kriyarth-border: #d4e0eb;
+  --kriyarth-surface: rgb(249 252 255 / 82%);
+  --kriyarth-radius: 16px;
+  --kriyarth-shadow: 0 10px 24px rgb(42 71 103 / 8%);
+  color: var(--kriyarth-ink);
+  background: radial-gradient(ellipse at top right, #cfdfef, transparent 58%), #eaf0f6;
+}
+
+.kriyarth-entry .authcard {
+  background: var(--kriyarth-surface);
+  border-color: var(--kriyarth-border);
+  border-radius: var(--kriyarth-radius);
+  box-shadow: var(--kriyarth-shadow);
+  backdrop-filter: blur(16px);
+}
+
+.kriyarth-entry .authsubmit {
+  align-items: center;
+  background: var(--kriyarth-accent);
+}
+
+.kriyarth-entry :focus-visible {
+  outline: 2px solid var(--kriyarth-focus);
+  outline-offset: 2px;
+}
+
+.kriyarth-sidebar {
+  width: 244px;
+  padding: 18px 12px;
+  background: var(--kriyarth-surface);
+  color: var(--kriyarth-ink);
+  border-right: 1px solid var(--kriyarth-border);
+  overflow-y: auto;
+  backdrop-filter: blur(16px);
+}
+
+.kriyarth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 8px 18px;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.kriyarth-brand small {
+  color: var(--kriyarth-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kriyarth-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #cde2f4;
+  color: #214d75;
+  font-size: 19px;
+}
+
+.kriyarth-nav-group { display: grid; gap: 2px; }
+.kriyarth-nav-group + .kriyarth-nav-group { margin-top: 8px; }
+
+.kriyarth-nav-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  color: var(--kriyarth-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kriyarth-nav-label svg { width: 16px; height: 16px; }
+
+.kriyarth-nav a {
+  padding: 7px 9px 7px 33px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.kriyarth-nav a:hover { background: #e5eef6; color: var(--kriyarth-ink); }
+.kriyarth-nav a.active {
+  background: #d3e5f4;
+  color: #1d507b;
+  font-weight: 700;
+  box-shadow: inset 3px 0 var(--kriyarth-accent);
+}
+
+.kriyarth-main { margin-left: 244px; width: calc(100% - 244px); min-width: 0; }
+.kriyarth-top {
+  height: auto;
+  min-height: 72px;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px clamp(16px, 3vw, 30px);
+  background: var(--kriyarth-surface);
+  border-bottom-color: var(--kriyarth-border);
+}
+
+.kriyarth-context { font-size: 12px; margin-top: 3px; }
+.kriyarth-session { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kriyarth-role { color: var(--kriyarth-muted); font-size: 13px; font-weight: 700; }
+
+.kriyarth-shell .card {
+  background: var(--kriyarth-surface);
+  border-color: var(--kriyarth-border);
+  border-radius: var(--kriyarth-radius);
+  box-shadow: var(--kriyarth-shadow);
+}
+
+.kriyarth-shell .muted { color: var(--kriyarth-muted); }
+.kriyarth-shell .badge { background: #e1edf7; color: #254d72; }
+.kriyarth-shell :focus-visible { outline: 2px solid var(--kriyarth-focus); outline-offset: 2px; }
+
+.kriyarth-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: white;
+  transform: translateY(-150%);
+}
+
+.kriyarth-skip:focus { transform: translateY(0); }
+
+@media (max-width: 760px) {
+  .kriyarth-shell { display: block; }
+  .kriyarth-sidebar { position: static; width: auto; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--kriyarth-border); }
+  .kriyarth-brand { padding: 0 0 8px; }
+  .kriyarth-nav { display: flex; gap: 12px; overflow-x: auto; padding: 4px; }
+  .kriyarth-nav-group { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+  .kriyarth-nav-group + .kriyarth-nav-group { margin-top: 0; }
+  .kriyarth-nav a, .kriyarth-nav-label { white-space: nowrap; padding: 8px 9px; }
+  .kriyarth-main { margin-left: 0; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kriyarth-nav a { transition: none; }
+}
