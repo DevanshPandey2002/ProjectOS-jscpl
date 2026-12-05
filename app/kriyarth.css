@@ -148,3 +148,7 @@
 @media (prefers-reduced-motion: reduce) {
   .kriyarth-nav a { transition: none; }
 }
+
+.kriyarth-credentials { min-width: 0; margin: 0; padding: 0; border: 0; }
+.kriyarth-credentials:disabled .authsubmit { opacity: .6; cursor: not-allowed; }
+.kriyarth-auth-error { color: #a22525; font-size: 14px; }

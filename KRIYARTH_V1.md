@@ -1,13 +1,24 @@
 # Kriyarth ERP prototype
 
-The first change introduces the Kriyarth design system on the existing engineering workspace. Start the repository with `npm install` and `npm run dev`, then open `/login` and choose **Open workspace**. The entry page opens a demo workspace directly. The original root redirect, route URLs, calculations, datasets, and storage keys remain in place.
+The first change introduces the Kriyarth design system on the existing engineering workspace. Start the repository with `npm install` and `npm run dev`, then open `/login` and sign in with a staging account approved for the preview. The original root redirect, route URLs, calculations, datasets, and storage keys remain in place.
+
+## Preview sign-in setup
+
+Configure these server-side variables in a local `.env.local` or the Vercel **Preview** environment for `kriyarth-v1`.
+
+- `KRIYARTH_SUPABASE_URL` is the URL of an isolated staging or local Supabase project.
+- `KRIYARTH_SUPABASE_PUBLISHABLE_KEY` is its publishable key.
+
+Create a test user with an email and password in that isolated project. An administrator must set `app_metadata.kriyarth_preview_access` to `true` for each authorized reviewer. Public signup is disabled in the app. Keep Vercel Authentication enabled on the preview. Accounts sign in again after at most one hour. Credentials and access tokens stay out of browser JavaScript. Browser-local engineering records retain their existing single-workspace behavior.
+
+Run `npm test` for the mocked Auth checks. Check that a signed-out request to `/dashboard` redirects to `/login` and that `/api/boq` returns 401. With an approved staging user, sign in, load the dashboard, open BOQ, and sign out. Repeat with an unapproved staging user and verify access is denied.
 
 ## Code audit
 
 - **Baseline:** `main` at `8bb48c4`. The repository also has a separate `frontend-workspace-redesign` branch with an earlier workspace selector and project scoping prototype. Review its workspace model before adding real project selection.
 - **Framework:** Next.js App Router with React and TypeScript. Engineering routes reuse `components/Shell.tsx`. The shell groups the original links, indicates the current page, and keeps labels visible in a scrollable mobile navigation strip. `app/kriyarth.css` scopes the design tokens and frosted surfaces to that shell.
-- **Engineering:** Schemes, execution, measurements, RA bills, approvals, and finance use existing routes and data helpers. Some routes share the catch-all route. BOQ is shipped as packed data in the browser bundle. Execution quantities and several finance and engineering records are browser-local. Preserve these flows through an explicit migration and keep legacy bundled data out of the tenant-facing application.
-- **Identity:** The current entry page and legacy signup are demo screens. A selected role, project, or route is never sufficient proof of access. Replace the demo gate before admitting external tenants.
+- **Engineering:** Schemes, execution, measurements, RA bills, approvals, and finance use existing routes and data helpers. Some routes share the catch-all route. The packed BOQ dataset is served by an authenticated endpoint. Execution quantities and several finance and engineering records are browser-local. Preserve these flows through an explicit migration and keep legacy bundled data out of the tenant-facing application.
+- **Identity:** The preview validates Supabase accounts on the server and requires explicit preview access. Tenant membership, company registration and employee invitations are future work.
 
 ## Learn and build
 

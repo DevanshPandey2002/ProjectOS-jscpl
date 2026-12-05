@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { signOut } from '@/app/(auth)/actions';
 
 const navigation = [
   {
@@ -36,7 +37,7 @@ const navigation = [
   },
 ];
 
-export default function Shell({ children, role = 'MD' }: { children: React.ReactNode; role?: string }) {
+export default function Shell({ children, role }: { children: React.ReactNode; role?: string }) {
   const pathname = usePathname();
 
   return (
@@ -77,7 +78,10 @@ export default function Shell({ children, role = 'MD' }: { children: React.React
           </div>
           <div className="kriyarth-session">
             <span className="badge">Prototype</span>
-            <span className="kriyarth-role">{role}</span>
+            {role && <span className="kriyarth-role">{role}</span>}
+            <form action={signOut}>
+              <button className="btn secondary" type="submit">Sign out</button>
+            </form>
           </div>
         </header>
         {children}
