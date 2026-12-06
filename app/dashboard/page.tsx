@@ -11,7 +11,46 @@ const C={navy:'#17324d',blue:'#2563eb',teal:'#0f766e',green:'#15803d',amber:'#c4
 function Bar({v,max,c}:{v:number;max:number;c:string}){return <div style={{height:10,background:'#edf2f7',borderRadius:99,overflow:'hidden'}}><div style={{height:'100%',width:`${max?Math.min(100,v/max*100):0}%`,background:c,borderRadius:99}}/></div>}
 export default function Dashboard(){
  const [rows,setRows]=useState<BoqRow[]>([]),[ex,setEx]=useState<Record<string,number>>({}),[meas,setMeas]=useState<Record<string,number>>({}),[bills,setBills]=useState<any[]>([]),[payments,setPayments]=useState<any[]>([]),[expenses,setExpenses]=useState<any[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
- useEffect(()=>{Promise.all([loadBoqData(),Promise.resolve(JSON.parse(localStorage.getItem(EX)||'{}')),Promise.resolve(JSON.parse(localStorage.getItem(ME)||'{}')),Promise.resolve(JSON.parse(localStorage.getItem(BILL)||'[]')),Promise.resolve(JSON.parse(localStorage.getItem(PAY)||'[]')),Promise.resolve(JSON.parse(localStorage.getItem(EXP)||'[]'))]).then(([r,x,m,b,p,e])=>{setRows(r);setEx(x);setMeas(m);setBills(b);setPayments(p);setExpenses(e)}).catch(e=>setError(e instanceof Error?e.message:'Unable to load dashboard')).finally(()=>setLoading(false))},[]);
+ useEffect(() => {
+  let active = true;
+
+  async function loadDashboard() {
+   try {
+    const read = (storageKey: string, fallback: string, isList: boolean) => {
+     try {
+      const value = JSON.parse(localStorage.getItem(storageKey) ?? fallback);
+      const isRecord = (item: unknown) => item !== null && typeof item === 'object' && !Array.isArray(item);
+      if (isList ? Array.isArray(value) && value.every(isRecord) : isRecord(value)) return value;
+     } catch {
+      // Keep the saved records intact so they can be recovered separately.
+     }
+     throw new Error('The dashboard could not read saved records in this browser. Try a private window to open the workspace without changing those records.');
+    };
+
+    const execution = read(EX, '{}', false);
+    const measurements = read(ME, '{}', false);
+    const savedBills = read(BILL, '[]', true);
+    const savedPayments = read(PAY, '[]', true);
+    const savedExpenses = read(EXP, '[]', true);
+    const data = await loadBoqData();
+
+    if (!active) return;
+    setRows(data);
+    setEx(execution);
+    setMeas(measurements);
+    setBills(savedBills);
+    setPayments(savedPayments);
+    setExpenses(savedExpenses);
+   } catch (cause) {
+    if (active) setError(cause instanceof Error ? cause.message : 'Unable to load dashboard.');
+   } finally {
+    if (active) setLoading(false);
+   }
+  }
+
+  void loadDashboard();
+  return () => { active = false; };
+ }, []);
  const lots=useMemo(()=>Array.from(new Set(rows.map(r=>r.lot))).sort(),[rows]);
  const stats=useMemo(()=>lots.map(l=>{const rr=rows.filter(r=>r.lot===l);const approved=rr.reduce((s,r)=>s+(typeof r.rate==='number'?r.rate*r.approvedQty:0),0);const executed=rr.reduce((s,r)=>s+(typeof r.rate==='number'?r.rate*Math.min(r.approvedQty,Number(ex[key(r)]||0)):0),0);const measured=rr.reduce((s,r)=>s+(typeof r.rate==='number'?r.rate*Math.min(Math.min(r.approvedQty,Number(ex[key(r)]||0)),Number(meas[key(r)]||0)):0),0);const billed=bills.filter(b=>b.lot===l).reduce((s,b)=>s+Number(b.grandTotal||0),0);const cost=expenses.filter(e=>e.lot===l).reduce((s,e)=>s+Number(e.amount||0)+Number(e.tax||0),0);return {lot:l,approved,executed,measured,billed,cost,progress:approved?executed/approved*100:0}}),[lots,rows,ex,meas,bills,expenses]);
  const total=stats.reduce((a,s)=>({approved:a.approved+s.approved,executed:a.executed+s.executed,measured:a.measured+s.measured,billed:a.billed+s.billed,cost:a.cost+s.cost}),{approved:0,executed:0,measured:0,billed:0,cost:0});
